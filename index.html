@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Live Restyle — Interactive Web Design Demo</title>
+<style>
+  :root{ --ink:#1a1a1a; --muted:#5f5e5a; --line:rgba(0,0,0,.12); --bg:#f6f5f1; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  .wrap{ max-width:860px; margin:0 auto; padding:40px 20px 60px; }
+  .eyebrow{ font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+  h1{ font-size:30px; line-height:1.2; margin:0 0 10px; font-weight:600; }
+  .lede{ font-size:16px; color:var(--muted); margin:0 0 28px; max-width:560px; }
+  .label{ font-size:13px; color:var(--muted); margin:0 0 8px; }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+  .ctrls{ display:flex; gap:32px; flex-wrap:wrap; margin-bottom:22px; }
+  button{ font-size:13px; padding:7px 13px; border-radius:8px; cursor:pointer; border:1px solid var(--line); background:#fff; font-family:inherit; }
+  button.on{ border-color:#999; background:#efeee9; font-weight:600; }
+  .sw{ display:flex; align-items:center; gap:7px; padding:6px 12px 6px 8px; }
+  .dot{ width:16px; height:16px; border-radius:50%; }
+  .frame{ background:#e9e8e3; border-radius:14px; padding:12px; }
+  .bar{ display:flex; align-items:center; gap:6px; padding:0 6px 10px; }
+  .bdot{ width:10px; height:10px; border-radius:50%; background:#c9c8c2; }
+  .url{ margin-left:8px; font-size:12px; color:#999; font-family:ui-monospace,Menlo,monospace; }
+  #preview{ background:#fff; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+  #pv-nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 22px; }
+  #pv-logo{ font-weight:600; font-size:17px; }
+  #pv-nav .links{ display:flex; gap:18px; font-size:13px; color:#666; }
+  #pv-hero{ padding:30px 22px 34px; }
+  #pv-eyebrow{ font-size:12px; letter-spacing:.04em; text-transform:uppercase; margin:0 0 8px; }
+  #pv-headline{ font-size:28px; margin:0 0 10px; line-height:1.2; color:#1a1a1a; }
+  #pv-sub{ font-size:14px; color:#555; margin:0 0 18px; line-height:1.6; max-width:400px; }
+  #pv-btn{ display:inline-block; color:#fff; font-size:14px; font-weight:600; padding:12px 24px; }
+  #pv-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 22px 26px; }
+  .card{ padding:16px; text-align:center; }
+  .card .ico{ font-size:24px; line-height:1; }
+  .card p{ font-size:12px; margin:8px 0 0; }
+  .foot{ margin-top:34px; padding-top:22px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+  .foot a{ color:#185FA5; text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Interactive web design demo</p>
+  <h1>Watch a site restyle itself, live.</h1>
+  <p class="lede">Pick a palette, a vibe, and a layout — the sample business site below updates instantly. This is real front-end work, the same kind of fast, interactive UI I build into client sites.</p>
+
+  <p class="label">1 · Palette</p>
+  <div class="row" id="palette-row"></div>
+
+  <div class="ctrls">
+    <div><p class="label">2 · Vibe</p><div class="row" id="vibe-row" style="margin:0;"></div></div>
+    <div><p class="label">3 · Layout</p><div class="row" id="layout-row" style="margin:0;"></div></div>
+  </div>
+
+  <div class="frame">
+    <div class="bar"><span class="bdot"></span><span class="bdot"></span><span class="bdot"></span><span class="url">lakesidedental.com</span></div>
+    <div id="preview">
+      <div id="pv-nav">
+        <span id="pv-logo">Lakeside Dental</span>
+        <span class="links"><span>Services</span><span>About</span><span>Contact</span></span>
+      </div>
+      <div id="pv-hero">
+        <div id="pv-hero-text">
+          <p id="pv-eyebrow">Now accepting new patients</p>
+          <h2 id="pv-headline">A dentist your whole family looks forward to.</h2>
+          <p id="pv-sub">Gentle care, easy online booking, and same-week appointments — right by the lake.</p>
+          <span id="pv-btn">Book your visit</span>
+        </div>
+        <div id="pv-hero-panel" style="display:none;"></div>
+      </div>
+      <div id="pv-cards"></div>
+    </div>
+  </div>
+
+  <p class="foot">Like how responsive that felt? That's the point. &nbsp;Built by Ahmed &middot; <a href="https://ahmedabdirahman1-max.github.io/northstar-site/">See more work →</a></p>
+</div>
+<script>
+(function(){
+  var palettes={
+    Ocean:{accent:"#185FA5",tint:"#E6F1FB",deep:"#042C53"},
+    Forest:{accent:"#0F6E56",tint:"#E1F5EE",deep:"#04342C"},
+    Sunset:{accent:"#D85A30",tint:"#FAECE7",deep:"#4A1B0C"},
+    Plum:{accent:"#534AB7",tint:"#EEEDFE",deep:"#26215C"}
+  };
+  var vibes={
+    Modern:{font:'-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',radius:"10px",head:"28px",weight:"600",spacing:".04em"},
+    Warm:{font:'Georgia,"Times New Roman",serif',radius:"16px",head:"30px",weight:"500",spacing:".02em"},
+    Bold:{font:'-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',radius:"4px",head:"34px",weight:"700",spacing:".12em"}
+  };
+  var state={palette:"Ocean",vibe:"Modern",layout:"Centered"};
+  var icons=["🦷","📅","😊"];
+  var labels=["Gentle cleanings","Same-week booking","Friendly team"];
+  function mkBtn(label,on){var b=document.createElement("button");b.textContent=label;if(on)b.className="on";return b;}
+  function render(){
+    var p=palettes[state.palette],v=vibes[state.vibe];
+    var pv=document.getElementById("preview");pv.style.fontFamily=v.font;
+    document.getElementById("pv-nav").style.background=p.tint;
+    document.getElementById("pv-logo").style.color=p.deep;
+    var eb=document.getElementById("pv-eyebrow");eb.style.color=p.accent;eb.style.letterSpacing=v.spacing;
+    var hl=document.getElementById("pv-headline");hl.style.fontSize=v.head;hl.style.fontWeight=v.weight;hl.style.fontFamily=v.font;
+    var btn=document.getElementById("pv-btn");btn.style.background=p.accent;btn.style.borderRadius=v.radius;
+    var hero=document.getElementById("pv-hero"),panel=document.getElementById("pv-hero-panel"),txt=document.getElementById("pv-hero-text"),sub=document.getElementById("pv-sub");
+    if(state.layout==="Split"){
+      hero.style.display="grid";hero.style.gridTemplateColumns="1.2fr .8fr";hero.style.gap="20px";hero.style.alignItems="center";
+      txt.style.textAlign="left";txt.style.maxWidth="none";txt.style.margin="0";sub.style.margin="0 0 18px";
+      panel.style.cssText="background:"+p.tint+";border-radius:"+v.radius+";height:160px;display:flex;align-items:center;justify-content:center;font-size:42px;";
+      panel.textContent="🏥";
+    }else{
+      hero.style.display="block";txt.style.textAlign="center";txt.style.maxWidth="460px";txt.style.margin="0 auto";sub.style.margin="0 auto 18px";panel.style.display="none";
+    }
+    var cards=document.getElementById("pv-cards");cards.innerHTML="";
+    for(var i=0;i<3;i++){var c=document.createElement("div");c.className="card";c.style.background=p.tint;c.style.borderRadius=v.radius;
+      c.innerHTML='<div class="ico">'+icons[i]+'</div><p style="color:'+p.deep+'">'+labels[i]+'</p>';cards.appendChild(c);}
+    build();
+  }
+  function build(){
+    var pr=document.getElementById("palette-row");pr.innerHTML="";
+    Object.keys(palettes).forEach(function(k){var b=document.createElement("button");b.className="sw"+(state.palette===k?" on":"");
+      b.innerHTML='<span class="dot" style="background:'+palettes[k].accent+'"></span>'+k;
+      b.onclick=function(){state.palette=k;render();};pr.appendChild(b);});
+    var vr=document.getElementById("vibe-row");vr.innerHTML="";
+    Object.keys(vibes).forEach(function(k){var b=mkBtn(k,state.vibe===k);b.onclick=function(){state.vibe=k;render();};vr.appendChild(b);});
+    var lr=document.getElementById("layout-row");lr.innerHTML="";
+    ["Centered","Split"].forEach(function(k){var b=mkBtn(k,state.layout===k);b.onclick=function(){state.layout=k;render();};lr.appendChild(b);});
+  }
+  render();
+})();
+</script>
+</body>
+</html>
